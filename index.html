@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICWAI - طراحی جدید</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            color: #E2E8F0;
+            background: #111827; /* Dark background */
+            background-image: linear-gradient(to bottom right, #111827, #1F2937);
+        }
+
+        .btn {
+            @apply px-8 py-4 rounded-xl shadow-lg transition-transform transform hover:scale-105 duration-200 font-semibold text-lg;
+        }
+
+        .artmate-btn {
+            @apply bg-blue-600 hover:bg-blue-700 text-white;
+        }
+
+        .ai-btn {
+            @apply bg-zinc-800 hover:bg-zinc-700 text-white;
+        }
+
+        .funcanvas-btn {
+            @apply bg-purple-600 hover:bg-purple-700 text-white;
+        }
+        
+        #ai-send-btn {
+            @apply rounded-full w-14 h-14 flex items-center justify-center transition-transform transform hover:scale-110 duration-200;
+        }
+        
+        .section-container {
+            min-height: calc(100vh - 80px);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .card {
+            background-color: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-message {
+            max-width: 80%;
+            padding: 1rem;
+            border-radius: 1rem;
+        }
+
+        .user-message {
+            background-color: rgba(59, 130, 246, 0.8);
+            align-self: flex-start;
+            margin-right: auto;
+        }
+
+        .ai-message {
+            background-color: rgba(75, 85, 99, 0.8);
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+
+    <!-- صفحه خوش‌آمدگویی -->
+    <div id="welcome-page" class="min-h-screen flex flex-col justify-center items-center text-center p-8 bg-black bg-opacity-70 backdrop-blur-lg rounded-xl shadow-2xl m-4 md:m-16">
+        <div class="space-y-6 max-w-2xl">
+            <h1 class="text-6xl font-extrabold text-blue-400 animate-pulse">ICWAI</h1>
+            <p class="text-xl md:text-2xl font-semibold leading-relaxed">
+                به ICWAI خوش آمدید، جایی که خلاقیت و هوش مصنوعی در هم می‌آمیزند.
+            </p>
+            <p class="text-lg md:text-xl text-gray-300">
+                این پروژه با اشتیاق توسط <span class="text-yellow-400 font-bold">طاها انوری</span> ساخته شده است.
+            </p>
+            <p class="text-lg md:text-xl text-gray-400">
+                ICWAI مخفف کلمات Interactive Creative Workspace powered by AI است و سه قابلیت اصلی را ارائه می‌دهد:
+            </p>
+            <ul class="list-disc list-inside space-y-2 text-right text-gray-300 mx-auto max-w-md">
+                <li><strong class="text-blue-500">ArtMate:</strong> عکس‌ها و متن‌های شما را به آثار هنری منحصربه‌فرد تبدیل می‌کند.</li>
+                <li><strong class="text-purple-500">FunCanvas:</strong> با ترکیب ایموجی‌ها و پس‌زمینه‌ها، تصاویر خلاقانه می‌سازد.</li>
+                <li><strong class="text-zinc-500 bg-white rounded-md px-1">AI:</strong> یک چت مستقیم با Gemini برای تعاملات متنی و تصویری.</li>
+            </ul>
+            <button onclick="showPage('app-container')" class="btn mt-10 bg-green-500 hover:bg-green-600 text-white">شروع کنید</button>
+        </div>
+    </div>
+
+    <!-- کانتینر اصلی اپلیکیشن -->
+    <div id="app-container" class="hidden min-h-screen">
+        <!-- هدر و ناوبری -->
+        <header class="w-full bg-black bg-opacity-50 backdrop-blur-md p-4 flex justify-center items-center space-x-4 sticky top-0 z-50">
+            <h1 class="text-2xl font-bold text-blue-400">ICWAI</h1>
+            <div class="flex-grow"></div>
+            <button onclick="showSection('artmate-section')" class="btn artmate-btn">ArtMate</button>
+            <button onclick="showSection('funcanvas-section')" class="btn funcanvas-btn">FunCanvas</button>
+            <button onclick="showSection('ai-section')" class="btn ai-btn">AI</button>
+        </header>
+
+        <!-- بخش ArtMate -->
+        <div id="artmate-section" class="section-container hidden">
+            <h2 class="text-4xl font-bold mb-8">ArtMate - خلق با هوش مصنوعی</h2>
+            <div class="w-full max-w-3xl card rounded-xl p-8 space-y-8">
+                <!-- تبدیل متن به تصویر -->
+                <div class="space-y-4">
+                    <h3 class="text-2xl font-semibold text-center text-blue-400">متن به تصویر</h3>
+                    <div class="flex flex-col space-y-4 md:flex-row md:space-x-4 md:space-y-0 md:space-x-reverse">
+                        <input type="text" id="artmate-text-prompt" placeholder="تصویری که می‌خواهید را توصیف کنید..." class="flex-grow p-3 rounded-lg bg-gray-800 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button id="artmate-text-generate" class="btn artmate-btn">تولید تصویر</button>
+                    </div>
+                </div>
+
+                <!-- تبدیل تصویر به استایل -->
+                <div class="space-y-4">
+                    <h3 class="text-2xl font-semibold text-center text-blue-400">تصویر به استایل</h3>
+                    <div class="flex flex-col space-y-4 md:flex-row md:space-x-4 md:space-y-0 md:space-x-reverse">
+                        <label class="w-full md:w-1/2 flex items-center justify-center p-3 rounded-lg bg-gray-800 cursor-pointer hover:bg-gray-700 transition-colors">
+                            <span class="text-gray-400">انتخاب تصویر</span>
+                            <input type="file" id="artmate-image-upload" class="hidden" accept="image/*">
+                        </label>
+                        <input type="text" id="artmate-style-prompt" placeholder="مثلاً: به سبک ونگوگ" class="flex-grow p-3 rounded-lg bg-gray-800 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button id="artmate-style-generate" class="btn artmate-btn">اعمال استایل</button>
+                    </div>
+                </div>
+                <div id="artmate-loader" class="text-center hidden">
+                    <div class="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent mx-auto"></div>
+                    <p class="mt-2 text-blue-400">در حال تولید...</p>
+                </div>
+                <div id="artmate-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8"></div>
+            </div>
+        </div>
+
+        <!-- بخش FunCanvas -->
+        <div id="funcanvas-section" class="section-container hidden">
+            <h2 class="text-4xl font-bold mb-8">FunCanvas - ترکیب و ساخت</h2>
+            <div class="w-full max-w-3xl card rounded-xl p-8 space-y-8">
+                <h3 class="text-2xl font-semibold text-center text-purple-400">یک تصویر با ایموجی‌ها و پس‌زمینه بسازید!</h3>
+                <!-- انتخاب ایموجی -->
+                <div class="space-y-4">
+                    <label class="block text-lg font-medium text-purple-200">ایموجی‌ها را انتخاب کنید:</label>
+                    <div class="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 gap-2 text-2xl">
+                        <button class="emoji-select p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors transform hover:scale-110" data-emoji="😀">😀</button>
+                        <button class="emoji-select p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors transform hover:scale-110" data-emoji="😂">😂</button>
+                        <button class="emoji-select p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors transform hover:scale-110" data-emoji="🐱">🐱</button>
+                        <button class="emoji-select p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors transform hover:scale-110" data-emoji="🚀">🚀</button>
+                        <button class="emoji-select p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors transform hover:scale-110" data-emoji="🌈">🌈</button>
+                        <button class="emoji-select p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors transform hover:scale-110" data-emoji="👽">👽</button>
+                        <button class="emoji-select p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors transform hover:scale-110" data-emoji="🍕">🍕</button>
+                        <button class="emoji-select p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors transform hover:scale-110" data-emoji="🌟">🌟</button>
+                    </div>
+                </div>
+                <input type="text" id="funcanvas-bg-prompt" placeholder="یک ایده برای پس‌زمینه وارد کنید (مثلاً: 'یک شب پرستاره')" class="w-full p-3 rounded-lg bg-gray-800 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <button id="funcanvas-generate" class="btn funcanvas-btn w-full">تولید Fun Canvas</button>
+                <div id="funcanvas-loader" class="text-center hidden">
+                    <div class="animate-spin rounded-full h-12 w-12 border-4 border-purple-500 border-t-transparent mx-auto"></div>
+                    <p class="mt-2 text-purple-400">در حال ساخت...</p>
+                </div>
+                <div id="funcanvas-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8"></div>
+            </div>
+        </div>
+
+        <!-- بخش AI -->
+        <div id="ai-section" class="section-container hidden">
+            <h2 class="text-4xl font-bold mb-8">چت با هوش مصنوعی - توسط Gemini</h2>
+            <div class="w-full max-w-3xl card rounded-xl p-8 flex flex-col h-[70vh]">
+                <div id="chat-window" class="flex-grow overflow-y-auto space-y-4 p-4 rounded-xl bg-gray-800 bg-opacity-50 mb-4"></div>
+                <div class="flex items-end space-x-4 space-x-reverse">
+                    <input type="file" id="ai-image-upload" class="hidden" accept="image/*">
+                    <button onclick="document.getElementById('ai-image-upload').click()" class="p-3 rounded-full bg-zinc-800 hover:bg-zinc-700 text-white transform hover:scale-110 transition-transform">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-2 2L16 16m-4-8a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </button>
+                    <textarea id="ai-chat-input" placeholder="پیام خود را به Gemini بفرستید..." class="flex-grow p-3 rounded-lg bg-gray-800 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-zinc-800 resize-none h-12 overflow-y-hidden" rows="1"></textarea>
+                    <button id="ai-send-btn" class="bg-zinc-800 text-white p-3 rounded-full hover:bg-zinc-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transform rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- مودال (برای هشدارها) -->
+        <div id="modal-backdrop" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-[100]">
+            <div class="bg-gray-800 rounded-xl p-6 text-center max-w-sm w-full space-y-4">
+                <h3 id="modal-title" class="text-2xl font-bold"></h3>
+                <p id="modal-message" class="text-gray-300"></p>
+                <button id="modal-ok-btn" class="btn artmate-btn w-full">باشه</button>
+            </div>
+        </div>
+
+        <script>
+            const welcomePage = document.getElementById('welcome-page');
+            const appContainer = document.getElementById('app-container');
+            const artmateSection = document.getElementById('artmate-section');
+            const funcanvasSection = document.getElementById('funcanvas-section');
+            const aiSection = document.getElementById('ai-section');
+
+            const artmateTextPrompt = document.getElementById('artmate-text-prompt');
+            const artmateTextGenerateBtn = document.getElementById('artmate-text-generate');
+            const artmateImageUpload = document.getElementById('artmate-image-upload');
+            const artmateStylePrompt = document.getElementById('artmate-style-prompt');
+            const artmateStyleGenerateBtn = document.getElementById('artmate-style-generate');
+            const artmateLoader = document.getElementById('artmate-loader');
+            const artmateResults = document.getElementById('artmate-results');
+
+            const emojiSelectBtns = document.querySelectorAll('.emoji-select');
+            const funcanvasBgPrompt = document.getElementById('funcanvas-bg-prompt');
+            const funcanvasGenerateBtn = document.getElementById('funcanvas-generate');
+            const funcanvasLoader = document.getElementById('funcanvas-loader');
+            const funcanvasResults = document.getElementById('funcanvas-results');
+
+            const chatWindow = document.getElementById('chat-window');
+            const aiChatInput = document.getElementById('ai-chat-input');
+            const aiSendBtn = document.getElementById('ai-send-btn');
+            const aiImageUpload = document.getElementById('ai-image-upload');
+
+            const modalBackdrop = document.getElementById('modal-backdrop');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const modalOkBtn = document.getElementById('modal-ok-btn');
+
+            let selectedEmojis = [];
+            let generationInProgress = false;
+            
+            // تغییر اندازه خودکار textarea برای چت AI
+            aiChatInput.addEventListener('input', () => {
+                aiChatInput.style.height = 'auto';
+                aiChatInput.style.height = aiChatInput.scrollHeight + 'px';
+            });
+
+            const showModal = (title, message) => {
+                modalTitle.textContent = title;
+                modalMessage.textContent = message;
+                modalBackdrop.classList.remove('hidden');
+                modalBackdrop.classList.add('flex');
+            };
+
+            modalOkBtn.addEventListener('click', () => {
+                modalBackdrop.classList.add('hidden');
+                modalBackdrop.classList.remove('flex');
+            });
+
+            const showPage = (pageId) => {
+                if (pageId === 'app-container') {
+                    welcomePage.classList.add('hidden');
+                    appContainer.classList.remove('hidden');
+                    showSection('ai-section'); // نمایش بخش AI به صورت پیش‌فرض
+                } else {
+                    welcomePage.classList.remove('hidden');
+                    appContainer.classList.add('hidden');
+                }
+            };
+
+            const showSection = (sectionId) => {
+                const sections = [artmateSection, funcanvasSection, aiSection];
+                sections.forEach(sec => {
+                    if (sec.id === sectionId) {
+                        sec.classList.remove('hidden');
+                    } else {
+                        sec.classList.add('hidden');
+                    }
+                });
+                loadImagesFromLocalStorage(sectionId);
+            };
+
+            // توابع Local Storage
+            const saveImageToLocalStorage = (imageUrl, section) => {
+                const images = JSON.parse(localStorage.getItem('generatedImages') || '[]');
+                images.push({ url: imageUrl, section: section });
+                localStorage.setItem('generatedImages', JSON.stringify(images));
+            };
+
+            const deleteImageFromLocalStorage = (index) => {
+                const images = JSON.parse(localStorage.getItem('generatedImages') || '[]');
+                images.splice(index, 1);
+                localStorage.setItem('generatedImages', JSON.stringify(images));
+            };
+
+            const loadImagesFromLocalStorage = (sectionId) => {
+                const images = JSON.parse(localStorage.getItem('generatedImages') || '[]');
+                const resultsElement = sectionId === 'artmate-section' ? artmateResults : funcanvasResults;
+                resultsElement.innerHTML = '';
+                
+                images.forEach((data, index) => {
+                    if (data.section === sectionId) {
+                        const imageCard = document.createElement('div');
+                        imageCard.className = 'card rounded-xl shadow-lg overflow-hidden relative group';
+                        imageCard.innerHTML = `
+                            <img src="${data.url}" alt="تصویر تولید شده" class="w-full h-auto">
+                            <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity space-x-2">
+                                <button class="download-btn bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-full" data-url="${data.url}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                    </svg>
+                                </button>
+                                <button class="delete-btn bg-red-500 hover:bg-red-600 text-white p-3 rounded-full" data-index="${index}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.035 21H7.965a2 2 0 01-1.998-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        `;
+                        resultsElement.appendChild(imageCard);
+                    }
+                });
+            };
+
+            // مدیریت رویدادها برای دکمه‌های دانلود/حذف
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('.download-btn')) {
+                    const url = e.target.closest('.download-btn').dataset.url;
+                    downloadImage(url);
+                }
+                if (e.target.closest('.delete-btn')) {
+                    const index = e.target.closest('.delete-btn').dataset.index;
+                    deleteImageFromLocalStorage(index);
+                    const currentSection = document.querySelector('.section-container:not(.hidden)').id;
+                    loadImagesFromLocalStorage(currentSection);
+                }
+            });
+
+            // منطق ArtMate
+            const generateTextToImage = async () => {
+                if (!artmateTextPrompt.value.trim() || generationInProgress) return;
+                generationInProgress = true;
+                artmateLoader.classList.remove('hidden');
+
+                const payload = {
+                    prompt: artmateTextPrompt.value,
+                    type: 'textToImage'
+                };
+
+                const apiUrl = '/.netlify/functions/gemini-proxy';
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+
+                    if (result.base64Data) {
+                        const imageUrl = `data:image/png;base64,${result.base64Data}`;
+                        saveImageToLocalStorage(imageUrl, 'artmate-section');
+                        loadImagesFromLocalStorage('artmate-section');
+                    } else {
+                        showModal("تولید تصویر ناموفق بود", result.error || "تصویر تولید نشد. لطفا دوباره تلاش کنید.");
+                    }
+                } catch (error) {
+                    console.error("خطا در تولید تصویر:", error);
+                    showModal("خطای API", "مشکلی در اتصال به سرور وجود دارد. لطفاً کلید API خود را در Netlify بررسی کنید.");
+                } finally {
+                    generationInProgress = false;
+                    artmateLoader.classList.add('hidden');
+                }
+            };
+
+            const generateImageToStyle = async () => {
+                if (!artmateImageUpload.files[0] || !artmateStylePrompt.value.trim() || generationInProgress) return;
+                generationInProgress = true;
+                artmateLoader.classList.remove('hidden');
+
+                const file = artmateImageUpload.files[0];
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                    const base64Data = event.target.result.split(',')[1];
+                    const prompt = artmateStylePrompt.value;
+                    const payload = {
+                        prompt: prompt,
+                        imageData: base64Data,
+                        imageMimeType: file.type,
+                        type: 'imageToStyle'
+                    };
+
+                    const apiUrl = '/.netlify/functions/gemini-proxy';
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        const result = await response.json();
+                        
+                        if (result.base64Data) {
+                            const imageUrl = `data:image/png;base64,${result.base64Data}`;
+                            saveImageToLocalStorage(imageUrl, 'artmate-section');
+                            loadImagesFromLocalStorage('artmate-section');
+                        } else {
+                            showModal("اعمال استایل ناموفق بود", result.error || "استایل اعمال نشد. لطفا دوباره تلاش کنید.");
+                        }
+                    } catch (error) {
+                        console.error("خطا در اعمال استایل:", error);
+                        showModal("خطای API", "مشکلی در اتصال به سرور وجود دارد. لطفاً کلید API خود را در Netlify بررسی کنید.");
+                    } finally {
+                        generationInProgress = false;
+                        artmateLoader.classList.add('hidden');
+                    }
+                };
+                reader.readAsDataURL(file);
+            };
+
+            artmateTextGenerateBtn.addEventListener('click', generateTextToImage);
+            artmateStyleGenerateBtn.addEventListener('click', generateImageToStyle);
+            document.getElementById('artmate-text-prompt').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') generateTextToImage();
+            });
+
+            // منطق FunCanvas
+            emojiSelectBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const emoji = btn.dataset.emoji;
+                    const index = selectedEmojis.indexOf(emoji);
+                    if (index > -1) {
+                        selectedEmojis.splice(index, 1);
+                        btn.classList.remove('ring-4', 'ring-purple-500');
+                    } else {
+                        selectedEmojis.push(emoji);
+                        btn.classList.add('ring-4', 'ring-purple-500');
+                    }
+                });
+            });
+
+            const generateFunCanvasImage = async () => {
+                if (!selectedEmojis.length && !funcanvasBgPrompt.value.trim() || generationInProgress) {
+                    showModal("ورودی لازم است", "لطفاً حداقل یک ایموجی انتخاب کنید یا یک توصیف برای پس‌زمینه وارد کنید.");
+                    return;
+                }
+                generationInProgress = true;
+                funcanvasLoader.classList.remove('hidden');
+
+                const prompt = `یک تصویر خلاقانه با این المان‌ها بساز: ${selectedEmojis.join(', ')}. پس‌زمینه آن این است: ${funcanvasBgPrompt.value.trim()}`;
+                const payload = {
+                    prompt: prompt,
+                    type: 'funCanvas'
+                };
+                
+                const apiUrl = '/.netlify/functions/gemini-proxy';
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+
+                    if (result.base64Data) {
+                        const imageUrl = `data:image/png;base64,${result.base64Data}`;
+                        saveImageToLocalStorage(imageUrl, 'funcanvas-section');
+                        loadImagesFromLocalStorage('funcanvas-section');
+                    } else {
+                        showModal("تولید تصویر ناموفق بود", result.error || "تصویر تولید نشد. لطفا دوباره تلاش کنید.");
+                    }
+                } catch (error) {
+                    console.error("خطا در تولید Fun Canvas:", error);
+                    showModal("خطای API", "مشکلی در اتصال به سرور وجود دارد. لطفاً کلید API خود را در Netlify بررسی کنید.");
+                } finally {
+                    generationInProgress = false;
+                    funcanvasLoader.classList.add('hidden');
+                }
+            };
+            funcanvasGenerateBtn.addEventListener('click', generateFunCanvasImage);
+
+            // منطق AI Chat
+            const addMessageToChat = (text, sender, imageUrl = null) => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `chat-message mb-4 ${sender === 'user' ? 'user-message' : 'ai-message'}`;
+                if (text) {
+                    const textPara = document.createElement('p');
+                    textPara.textContent = text;
+                    messageDiv.appendChild(textPara);
+                }
+                if (imageUrl) {
+                    const img = document.createElement('img');
+                    img.src = imageUrl;
+                    img.className = 'mt-2 rounded-lg max-w-full h-auto';
+                    messageDiv.appendChild(img);
+                }
+                chatWindow.appendChild(messageDiv);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            };
+
+            const sendMessage = async () => {
+                const prompt = aiChatInput.value.trim();
+                const imageFile = aiImageUpload.files[0];
+                if (!prompt && !imageFile || generationInProgress) return;
+                
+                generationInProgress = true;
+                aiSendBtn.disabled = true;
+                aiSendBtn.innerHTML = `
+                    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>`;
+
+                const payload = {
+                    type: 'chat',
+                    prompt: prompt
+                };
+                const imageUrl = imageFile ? URL.createObjectURL(imageFile) : null;
+                if (imageFile) {
+                    const reader = new FileReader();
+                    reader.onload = async (event) => {
+                        payload.imageData = event.target.result.split(',')[1];
+                        payload.imageMimeType = imageFile.type;
+                        addMessageToChat(prompt, 'user', imageUrl);
+                        await sendToGemini(payload);
+                    };
+                    reader.readAsDataURL(imageFile);
+                } else {
+                    addMessageToChat(prompt, 'user');
+                    await sendToGemini(payload);
+                }
+                aiChatInput.value = '';
+                aiImageUpload.value = '';
+                aiChatInput.style.height = 'auto'; // تنظیم ارتفاع textarea
+            };
+
+            const sendToGemini = async (payload) => {
+                const apiUrl = '/.netlify/functions/gemini-proxy';
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+                    const aiResponse = result.text || "پاسخی دریافت نشد.";
+                    addMessageToChat(aiResponse, 'ai');
+                } catch (error) {
+                    console.error("خطا در چت AI:", error);
+                    addMessageToChat("خطا: امکان اتصال به AI وجود ندارد. لطفاً کلید API خود را در Netlify بررسی کنید.", 'ai');
+                } finally {
+                    generationInProgress = false;
+                    aiSendBtn.disabled = false;
+                    aiSendBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transform rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    `;
+                }
+            };
+
+            aiSendBtn.addEventListener('click', sendMessage);
+            aiChatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // توابع کمکی
+            const downloadImage = (url) => {
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'generated_image.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            // نمایش بخش‌ها بر اساس هش URL
+            window.onload = () => {
+                if (window.location.hash) {
+                    const section = window.location.hash.substring(1);
+                    showPage('app-container');
+                    showSection(section);
+                }
+            };
+        </script>
+
+    </body>
+    </html>
